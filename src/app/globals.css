@@ -1,0 +1,459 @@
+@import "tailwindcss";
+
+@theme {
+  /* Breakpoints: the same named scale as LeTara and HB Links (only these,
+     never arbitrary ones). */
+  --breakpoint-1920: 1920px;
+  --breakpoint-1600: 1600px;
+  --breakpoint-1440: 1440px;
+  --breakpoint-1280: 1280px;
+  --breakpoint-1080: 1080px;
+  --breakpoint-900: 900px;
+  --breakpoint-800: 800px;
+  --breakpoint-700: 700px;
+  --breakpoint-550: 550px;
+  --breakpoint-400: 400px;
+  --breakpoint-360: 360px;
+
+  /* Vista's own colors (its site's CSS): the green, the charcoal, the pale
+     green; plus the page's warm stone, its lines, and sunlight for the
+     drawings. */
+  --color-lime: #a9cf4e;
+  --color-lime-soft: #c9e38a;
+  --color-lime-deep: #52701a; /* green text on stone or white: 4.7:1 */
+  --color-mist: #eaf4d7;
+  --color-charcoal: #303030;
+  --color-ink: #262624;
+  --color-night: #1b1c19;
+  --color-stone: #f4f1ea;
+  --color-sand: #e4ddcf;
+  --color-muted: #6b675f;
+  --color-sun: #f7c66a;
+
+  --font-sans: var(--font-jost), system-ui, sans-serif;
+  --font-serif: var(--font-instrument), Georgia, serif;
+
+  --ease-roof: cubic-bezier(0.65, 0, 0.3, 1);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* One vh and one svh, held steady (UI/StableViewport pins them in px), so
+   iPhone browsers other than Safari can't resize the heroes as their bottom
+   bar slides in and out. */
+:root {
+  --vh: 1vh;
+  --svh: 1svh;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background: var(--color-stone);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-lime);
+  color: var(--color-charcoal);
+}
+
+/* Anchored sections land clear of the fixed navbar. */
+section[id] {
+  scroll-margin-top: 72px;
+}
+
+/* ───────────── The hero's louvered roof (Home/Hero) ─────────────
+   A row of aluminum blades covers the photo when the page opens, then
+   turns open top to bottom like a motorized roof, without waiting for
+   JavaScript (a CSS animation). The roof button closes and opens it again
+   (data-roof on the stack, transitions). Reduce Motion: the blades fade
+   instead of turning, still one after another. */
+.roof {
+  perspective: 1600px;
+}
+
+.blade {
+  transform-origin: 50% 50%;
+  transform: rotateX(90deg);
+  opacity: 0;
+  backface-visibility: hidden;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.07) 0, rgb(255 255 255 / 0) 2px),
+    linear-gradient(180deg, #3b3c38 0%, #2c2d2a 46%, #1d1e1b 100%);
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.55);
+  animation: blade-open 1.5s var(--ease-roof) calc(350ms + var(--i) * 60ms) both;
+  will-change: transform, opacity;
+}
+
+@keyframes blade-open {
+  0% {
+    transform: rotateX(0deg);
+    opacity: 1;
+  }
+  78% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotateX(90deg);
+    opacity: 0;
+  }
+}
+
+.roof[data-roof="open"] .blade {
+  animation: none;
+  transition:
+    transform 1.25s var(--ease-roof) calc(var(--i) * 55ms),
+    opacity 0.35s linear calc(0.85s + var(--i) * 55ms);
+}
+
+.roof[data-roof="closed"] .blade {
+  animation: none;
+  transform: rotateX(0deg);
+  opacity: 1;
+  transition:
+    transform 1.1s var(--ease-roof) calc(var(--i) * 55ms),
+    opacity 0.2s linear calc(var(--i) * 55ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blade {
+    transform: none;
+    animation-name: blade-fade;
+    animation-duration: 1.6s;
+  }
+  @keyframes blade-fade {
+    0% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  .roof[data-roof="open"] .blade {
+    transform: none;
+    transition: opacity 0.9s ease calc(var(--i) * 70ms);
+  }
+  .roof[data-roof="closed"] .blade {
+    transform: none;
+    transition: opacity 0.9s ease calc(var(--i) * 70ms);
+  }
+}
+
+/* The hero's copy rises in as the roof opens. */
+.rise {
+  animation: rise 1.1s var(--ease-out-soft) calc(var(--d, 0ms)) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* ───────────── Sections rising in (UI/Reveal) ───────────── */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.9s var(--ease-out-soft) var(--d, 0ms),
+    transform 0.9s var(--ease-out-soft) var(--d, 0ms);
+}
+
+[data-reveal="in"] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    transform: translateY(8px);
+  }
+}
+
+/* No script, no reveal: everything shows. */
+.no-js [data-reveal] {
+  opacity: 1;
+  transform: none;
+}
+
+/* ───────────── Sunlight through louvers ─────────────
+   The striped light a louvered roof throws, drifting slowly across the dark
+   sections (a transform, so the compositor runs it). */
+.louver-light {
+  background: repeating-linear-gradient(
+    -62deg,
+    rgb(247 198 106 / 0) 0 46px,
+    rgb(247 198 106 / 0.035) 46px 66px
+  );
+  animation: louver-drift 26s linear infinite;
+}
+
+@keyframes louver-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-118px, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .louver-light {
+    animation-duration: 80s;
+  }
+}
+
+/* ───────────── The process' sun arc (Home/Process) ─────────────
+   The sun turns about the arc's centre from sunrise to sunset once the
+   section is in view; each step lights as it passes (same clock). */
+.sun-orbit {
+  transform: rotate(calc(var(--sweep) * -1));
+}
+
+[data-sun="go"] .sun-orbit {
+  animation: sun-sweep 4.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) 0.2s forwards;
+}
+
+@keyframes sun-sweep {
+  from {
+    transform: rotate(calc(var(--sweep) * -1));
+  }
+  to {
+    transform: rotate(var(--sweep));
+  }
+}
+
+.step-node {
+  transition:
+    background-color 0.5s ease var(--at),
+    border-color 0.5s ease var(--at),
+    color 0.5s ease var(--at),
+    box-shadow 0.6s ease var(--at);
+}
+
+[data-sun="go"] .step-node {
+  background-color: var(--color-lime);
+  border-color: var(--color-lime);
+  color: var(--color-charcoal);
+  box-shadow: 0 0 0 8px rgb(169 207 78 / 0.18);
+}
+
+.step-text {
+  transition:
+    opacity 0.6s ease var(--at),
+    transform 0.6s var(--ease-out-soft) var(--at);
+  opacity: 0.35;
+}
+
+[data-sun="go"] .step-text,
+.no-js .step-text {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-sun="go"] .sun-orbit {
+    animation-duration: 6s;
+  }
+}
+
+/* ───────────── Systems: the slats (Home/Systems) ───────────── */
+.slat {
+  transition: flex-grow 0.8s var(--ease-out-soft);
+}
+
+.slat-img {
+  transition: transform 1.2s var(--ease-out-soft);
+}
+
+.slat[data-open="true"] .slat-img {
+  transform: scale(1.04);
+}
+
+/* ───────────── Field reels: a row that scrolls sideways ───────────── */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ───────────── The FAQ's answers open smoothly where supported ───────────── */
+details.faq::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition:
+    block-size 0.45s var(--ease-out-soft),
+    content-visibility 0.45s allow-discrete;
+}
+
+details.faq[open]::details-content {
+  block-size: auto;
+}
+
+@supports (interpolate-size: allow-keywords) {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+}
+
+details.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+/* ───────────── The projects page's opening slats (Projects/ProjectsHero) ─────────────
+   Each vertical slat of photo turns in like a louver, left to right. */
+.vslat {
+  transform-origin: 50% 50%;
+  animation: vslat-in 1.3s var(--ease-roof) calc(150ms + var(--i) * 70ms) both;
+}
+
+@keyframes vslat-in {
+  from {
+    transform: perspective(1200px) rotateY(-88deg);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  to {
+    transform: perspective(1200px) rotateY(0deg);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vslat {
+    animation-name: vslat-fade;
+    animation-duration: 1.4s;
+  }
+  @keyframes vslat-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+/* The project viewer (Projects/ProjectViewer) */
+.viewer-in {
+  animation: viewer-in 0.45s var(--ease-out-soft) both;
+}
+
+@keyframes viewer-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.fade-in {
+  animation: fade-in 0.35s ease both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Range sliders (Home/SunControl) */
+.range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--color-lime) 0 var(--fill, 50%),
+    var(--color-sand) var(--fill, 50%) 100%
+  );
+}
+
+.range::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--color-sand);
+}
+
+.range::-moz-range-progress {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--color-lime);
+}
+
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -9px;
+  border-radius: 999px;
+  background: var(--color-charcoal);
+  border: 3px solid #fff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+}
+
+.range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--color-charcoal);
+  border: 3px solid #fff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+}
+
+.range:focus-visible {
+  outline: none;
+}
+
+.range:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 4px rgb(169 207 78 / 0.55),
+    0 2px 8px rgb(0 0 0 / 0.25);
+}
