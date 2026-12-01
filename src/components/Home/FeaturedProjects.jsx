@@ -22,13 +22,14 @@ export function tagsOf(p) {
 
 export default function FeaturedProjects() {
   return (
-    <section className="bg-stone py-24 700:py-32">
+    <section className="bg-stone py-24 700:py-28">
       <div className={WRAP}>
         <div className="flex flex-col gap-8 700:flex-row 700:items-end 700:justify-between">
           <div>
             <Label>Recent work</Label>
+            {/* "projects" in it (the user, rounds 4 and 5: said naturally) */}
             <Heading className="mt-5" em="Los Angeles.">
-              Built across
+              Our projects across
             </Heading>
           </div>
           <PillLink href="/projects" variant="outline" className="self-start 700:self-end">

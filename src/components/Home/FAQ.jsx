@@ -1,17 +1,17 @@
-import Link from "next/link";
 import { Fragment } from "react";
 import { HiPlus } from "react-icons/hi2";
 import { Heading, Label, WRAP } from "@/components/UI/parts";
+import { ConsultTextButton } from "@/components/Consult/ConsultButton";
 import { FAQS } from "@/data/content";
 import { phoneDisplay, phoneHref } from "@/data/business";
 
-// "{{Book yours}}" in an answer becomes a link to the consultation form.
+// "{{Book yours}}" in an answer opens the consultation dialog.
 function Answer({ text }) {
   return text.split(/\{\{(.+?)\}\}/g).map((part, i) =>
     i % 2 ? (
-      <Link key={i} href="#consultation" className="pointer-events-auto font-medium text-lime-deep underline decoration-lime decoration-2 underline-offset-4 hover:text-charcoal">
+      <ConsultTextButton key={i} className="pointer-events-auto font-medium text-lime-deep underline decoration-lime decoration-2 underline-offset-4 hover:text-charcoal">
         {part}
-      </Link>
+      </ConsultTextButton>
     ) : (
       <Fragment key={i}>{part}</Fragment>
     )
@@ -21,12 +21,12 @@ function Answer({ text }) {
 // The questions: one open at a time (details name=…), all closed at first.
 export default function FAQ() {
   return (
-    <section id="faq" className="bg-white py-24 700:py-32">
+    <section id="faq" className="bg-white py-24 700:py-28">
       <div className={`${WRAP} grid gap-12 1080:grid-cols-[0.9fr_1.3fr] 1080:gap-20`}>
         <div className="1080:sticky 1080:top-28 1080:self-start">
           <Label>Questions</Label>
-          <Heading className="mt-5" em="asked.">
-            Good questions,
+          <Heading className="mt-5" em="answered.">
+            Patio cover questions,
           </Heading>
           <p className="pointer-events-none mt-6 max-w-[380px] text-[17px] leading-relaxed text-muted">
             Something we didn&apos;t cover? Call us at{" "}

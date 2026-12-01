@@ -1,132 +1,155 @@
-"use client";
-
 import Image from "next/image";
-import Link from "next/link";
-import { useState } from "react";
-import { HiStar, HiArrowUpRight } from "react-icons/hi2";
+import { HiStar } from "react-icons/hi2";
+import ConsultButton from "@/components/Consult/ConsultButton";
 import { PillLink, WRAP } from "@/components/UI/parts";
+import { BUSINESS } from "@/data/business";
+import { HERO_DRAWING } from "@/data/heroDrawing";
 
-const BLADES = 14;
+const TRUST = ["Designed, engineered & built in LA", "Residential & commercial"];
 
-const TRUST = ["5-star rated in Los Angeles", "Designed, engineered & built in LA", "Residential & commercial"];
+// Draws one path of the drawing in, after `delay` ms (globals.css: .draw).
+const Line = ({ d, delay, className = "" }) => (
+  <path d={d} pathLength="1" className={`draw ${className}`} style={{ "--d": `${delay}ms` }} />
+);
 
-// The homepage's opening: the photo starts under a closed louvered roof,
-// aluminum blades edge to edge, and the roof turns open top to bottom as
-// the page opens (CSS, so it runs before any script). The roof button lets
-// the visitor close it and open it again: the product, working.
+// The homepage's opening. The photo is the hillside pergola, mirrored so
+// the structure stands on the right, clear of the words (from 1080px in the
+// right half: globals.css, .hero-frame). It opens as a
+// drawing: on a dark drafting board the posts rise in line, then the frame,
+// then the louvers one by one, with two notes; then the photo itself comes
+// up through the lines and the lines go (CSS only, so it runs before any
+// script; globals.css, "The hero's drawing"). The drawing is traced from
+// the photo (data/heroDrawing.js), and the two share one box sized like the
+// photo's own cover crop (.hero-frame), so every line lands on its post.
 export default function Hero() {
-  // "intro" = the opening animation; then "closed" / "open" by the button.
-  const [roof, setRoof] = useState("intro");
-  const closed = roof === "closed";
+  const { reviews } = BUSINESS;
+  const { posts, frame, ground, slats, clip } = HERO_DRAWING;
 
   return (
-    <section id="hero" className="relative isolate h-[calc(100*var(--svh))] min-h-[660px] overflow-hidden bg-night text-white 700:min-h-[700px]">
-      <Image
-        src="/images/projects/hillside-retreat/1.jpg"
-        alt="A dark louvered pergola on a hillside terrace beside an infinity-edge pool, with the valley beyond"
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover object-[32%_50%]"
-      />
-      {/* Shade for the words, kept off the pergola itself. */}
-      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-night/95 via-night/35 to-night/45" />
-      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-night/65 via-night/15 to-transparent" />
-
-      <div aria-hidden="true" data-roof={roof === "intro" ? undefined : roof} className="roof absolute inset-0 flex flex-col">
-        {Array.from({ length: BLADES }, (_, i) => (
-          <div key={i} className="blade flex-1" style={{ "--i": i }} />
-        ))}
+    <section id="hero" className="relative isolate flex min-h-[calc(100*var(--svh))] flex-col overflow-hidden bg-night text-white">
+      <div className="hero-stage absolute inset-0">
+        <div aria-hidden="true" className="hero-board absolute inset-0" />
+        <div className="hero-frame absolute">
+          <div className="hero-photo absolute inset-0">
+            <Image
+              src="/images/projects/hillside-retreat/1.jpg"
+              alt="A dark aluminum louvered pergola over an outdoor kitchen on a hillside terrace in Los Angeles, beside an infinity-edge pool"
+              fill
+              priority
+              sizes="(min-width: 1080px) and (min-aspect-ratio: 169/100) 106vw, (min-width: 1080px) and (min-aspect-ratio: 3/2) 179vh, (min-aspect-ratio: 2400/1340) 100vw, 179vh"
+              className="-scale-x-100 object-cover"
+            />
+          </div>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 2400 1340"
+            className="hero-lines absolute inset-0 h-full w-full"
+            fill="none"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <defs>
+              <clipPath id="hero-slats">
+                <path d={clip} />
+              </clipPath>
+            </defs>
+            <g stroke="rgb(255 255 255 / 0.4)" strokeWidth="2">
+              {ground.map((d, i) => (
+                <Line key={d} d={d} delay={100 + i * 70} />
+              ))}
+            </g>
+            <g stroke="rgb(255 255 255 / 0.9)" strokeWidth="2.6">
+              {posts.map((d, i) => (
+                <Line key={d} d={d} delay={150 + i * 90} />
+              ))}
+              {frame.map((d, i) => (
+                <Line key={d} d={d} delay={600 + i * 110} />
+              ))}
+            </g>
+            <g clipPath="url(#hero-slats)" stroke="#a9cf4e" strokeWidth="2.2">
+              {slats.map((d, i) => (
+                <Line key={d} d={d} delay={950 + i * 42} />
+              ))}
+            </g>
+            {/* two notes, as on a drawing */}
+            <g className="hero-notes" fill="#a9cf4e" stroke="#a9cf4e" strokeWidth="1.6">
+              {/* under the roof, in the open between the posts: inside what any
+                  window shows of the photo, clear of the navbar on a short
+                  one and of the words on a wide one */}
+              <circle cx="1180" cy="530" r="6" />
+              <path d="M1180 530V748H950" fill="none" />
+              <text x="1180" y="736" stroke="none" fontSize="24" letterSpacing="2" textAnchor="end">
+                LOUVERED ROOF
+              </text>
+              <circle cx="1490" cy="720" r="6" />
+              <path d="M1490 720L1560 790H1790" fill="none" />
+              <text x="1568" y="778" stroke="none" fontSize="24" letterSpacing="2">
+                ENGINEERED POSTS
+              </text>
+            </g>
+          </svg>
+        </div>
       </div>
 
-      <div className="relative z-10 flex h-full flex-col justify-end pb-6 pt-28 700:pb-8">
-        <div className={`${WRAP} grid items-end gap-10 1080:grid-cols-[1fr_auto]`}>
-          <div className="max-w-[880px]">
-            <h1>
-              <span
-                className="rise flex items-center gap-3 text-[12px] font-medium uppercase tracking-[0.24em] text-white/85 550:text-[12.5px]"
-                style={{ "--d": "150ms" }}
-              >
-                <span aria-hidden="true" className="h-px w-10 bg-lime" />
-                Custom patio covers &amp; pergolas in Los Angeles
-              </span>
-              <span
-                className="rise mt-5 block text-[clamp(52px,8.6vw,136px)] font-light leading-[0.9] tracking-[-0.04em] 700:mt-6"
-                style={{ "--d": "260ms" }}
-              >
-                Outdoor elegance,
-                <br />
-                <em className="font-serif font-normal italic tracking-[-0.015em] text-lime">elevated.</em>
-              </span>
+      {/* shade for the words, kept off the pergola */}
+      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-night/95 via-night/30 to-night/40" />
+      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-night/80 via-night/35 to-transparent 1080:via-night/20" />
+
+      <div className="hero-copy relative z-10 flex flex-1 flex-col justify-end pb-6 pt-[120px] 700:pb-8 700:pt-[150px]">
+        <div className={WRAP}>
+          {/* from 1080px the words keep to the left half (the pergola has the right
+              on a wide window) */}
+          <div className="max-w-[860px] 1080:max-w-[min(600px,calc(50vw-90px))]">
+            <h1
+              className="rise pointer-events-none text-balance text-[clamp(40px,min(7vw,calc(8.6*var(--vh))),94px)] font-light leading-[0.98] tracking-[-0.035em] 1080:text-[clamp(44px,min(5vw,calc(8.6*var(--vh))),76px)]"
+              style={{ "--d": "260ms" }}
+            >
+              Custom pergolas &amp; patio covers in{" "}
+              <em className="whitespace-nowrap font-serif font-normal italic tracking-[-0.01em] text-lime">Los Angeles</em>
             </h1>
             <p
               className="rise pointer-events-none mt-6 max-w-[560px] text-[17px] leading-relaxed text-white/80 700:text-[19px]"
               style={{ "--d": "420ms" }}
             >
-              Louvered roofs, solid and lattice patio covers, and retractable awnings: designed, engineered and built
-              for the way you live outside.
+              Louvered roofs, solid and lattice patio covers, and retractable awnings: designed, engineered and built by one
+              team for the way you live outside.
             </p>
             <div className="rise mt-8 flex flex-wrap gap-3 max-550:flex-col" style={{ "--d": "540ms" }}>
-              <PillLink href="#consultation" className="max-550:justify-between">
-                Book a free consultation
-              </PillLink>
+              <ConsultButton className="max-550:justify-between" />
               <PillLink href="/projects" variant="ghost" className="max-550:justify-between">
                 See our projects
               </PillLink>
             </div>
           </div>
-
-          <Link
-            href="/projects?project=hillside-retreat"
-            className="rise group hidden w-[300px] rounded-[22px] border border-white/15 bg-white/10 p-5 backdrop-blur-md transition-colors hover:bg-white/15 1080:block"
-            style={{ "--d": "800ms" }}
-          >
-            <span className="flex items-center justify-between text-[11.5px] uppercase tracking-[0.22em] text-white/60">
-              In the photo
-              <HiArrowUpRight className="h-4 w-4 transition-transform duration-500 group-hover:rotate-45" aria-hidden="true" />
-            </span>
-            <span className="mt-3 block text-[22px] font-light leading-tight">The Hillside Retreat</span>
-            <span className="mt-1 block text-[14px] text-white/65">A louvered roof over a terrace with the whole valley in view.</span>
-          </Link>
         </div>
 
         <div className={`${WRAP} mt-10 700:mt-14`}>
-          <div className="rise flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-white/15 pt-5" style={{ "--d": "700ms" }}>
-            <ul className="pointer-events-none flex flex-wrap gap-x-7 gap-y-2 text-[13.5px] text-white/75">
-              {TRUST.map((t, i) => (
+          {/* centred on a phone (round 6, the user) */}
+          <div className="rise flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-white/15 pt-5 max-700:justify-center" style={{ "--d": "700ms" }}>
+            <a
+              href={reviews.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex items-center gap-3 rounded-full text-[14px] text-white/75 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-lime/50"
+            >
+              <span className="text-[20px] font-medium leading-none tabular-nums text-white">{reviews.rating.toFixed(1)}</span>
+              <span className="flex text-lime" aria-hidden="true">
+                {Array.from({ length: 5 }, (_, k) => (
+                  <HiStar key={k} className="h-4 w-4" />
+                ))}
+              </span>
+              <span>
+                from <span className="text-white underline decoration-white/30 underline-offset-4 group-hover:decoration-lime">{reviews.count} Google reviews</span>
+              </span>
+            </a>
+            <ul className="pointer-events-none flex flex-wrap gap-x-7 gap-y-2 text-[13.5px] text-white/75 max-700:justify-center">
+              {TRUST.map((t) => (
                 <li key={t} className="flex items-center gap-2">
-                  {i === 0 ? (
-                    <span className="flex text-lime" aria-hidden="true">
-                      {Array.from({ length: 5 }, (_, k) => (
-                        <HiStar key={k} className="h-3.5 w-3.5" />
-                      ))}
-                    </span>
-                  ) : (
-                    <span aria-hidden="true" className="h-1.5 w-1.5 rotate-45 bg-lime" />
-                  )}
+                  <span aria-hidden="true" className="h-1.5 w-1.5 rotate-45 bg-lime" />
                   {t}
                 </li>
               ))}
             </ul>
-            <button
-              type="button"
-              onClick={() => setRoof(closed ? "open" : "closed")}
-              aria-pressed={closed}
-              className="group flex items-center gap-3 rounded-full border border-white/25 py-2 pl-2 pr-4 text-[13.5px] text-white/85 transition-colors hover:border-lime hover:text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-lime/50"
-            >
-              <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-full bg-white/10 group-hover:bg-lime/20">
-                <span className="flex flex-col gap-[2px]">
-                  {[0, 1, 2].map((k) => (
-                    <span
-                      key={k}
-                      className="block h-[3px] w-3.5 rounded-[1px] bg-current transition-transform duration-500"
-                      style={{ transform: closed ? "scaleY(1.35)" : "scaleY(0.35)", transitionDelay: `${k * 60}ms` }}
-                    />
-                  ))}
-                </span>
-              </span>
-              {closed ? "Open the roof" : "Close the roof"}
-            </button>
           </div>
         </div>
       </div>

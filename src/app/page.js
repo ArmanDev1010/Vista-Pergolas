@@ -1,36 +1,40 @@
 import Hero from "@/components/Home/Hero";
-import SunControl from "@/components/Home/SunControl";
 import Systems from "@/components/Home/Systems";
 import Structures from "@/components/Home/Structures";
+import Testimonials from "@/components/Home/Testimonials";
 import FeaturedProjects from "@/components/Home/FeaturedProjects";
-import WhyVista from "@/components/Home/WhyVista";
 import Process from "@/components/Home/Process";
-import Field from "@/components/Field";
-import FAQ from "@/components/Home/FAQ";
 import Consultation from "@/components/Home/Consultation";
+import FAQ from "@/components/Home/FAQ";
+import ServiceAreas from "@/components/Home/ServiceAreas";
 import { FAQS } from "@/data/content";
 import { JsonLd, buildFaqSchema, buildPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
-  title: "Custom Patio Covers & Pergolas in Los Angeles",
+  // 55 characters with the brand, so Google shows it whole; the H1 says
+  // "Custom pergolas & patio covers in Los Angeles".
+  title: "Pergolas & Patio Covers in Los Angeles",
   description:
-    "Louvered, solid-roof and lattice patio covers and retractable awnings, designed, engineered and built in Los Angeles. Book a free consultation.",
+    "Custom louvered pergolas, solid and lattice patio covers and retractable awnings, designed, engineered and built in Los Angeles. Free consultation.",
   path: "",
 });
 
+// The order (the user's, 11-28 rounds 3 and 4): the styles and how they
+// stand, what clients say, the work, how we work, the consultation, the
+// questions, where we build. (Why Vista, Home/WhyVista, is off the page since
+// round 4 but kept, for the styles or service pages to come.)
 export default function Home() {
   return (
     <>
       <Hero />
-      <SunControl />
       <Systems />
       <Structures />
+      <Testimonials />
       <FeaturedProjects />
-      <WhyVista />
       <Process />
-      <Field />
-      <FAQ />
       <Consultation />
+      <FAQ />
+      <ServiceAreas />
       <JsonLd data={buildFaqSchema(FAQS)} />
     </>
   );

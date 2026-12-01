@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Windows under 760px tall (the consultation dialog tightens up) */
+@custom-variant short (@media (max-height: 759px));
+
 @theme {
   /* Breakpoints: the same named scale as LeTara and HB Links (only these,
      never arbitrary ones). */
@@ -69,89 +72,142 @@ body {
   color: var(--color-charcoal);
 }
 
-/* Anchored sections land clear of the fixed navbar. */
-section[id] {
-  scroll-margin-top: 72px;
+/* ───────────── The hero's drawing (Home/Hero) ─────────────
+   The hillside pergola drawn in line on a dark drafting board (posts, frame,
+   then louvers, each path with pathLength=1), then the photo comes up
+   through the lines and the lines go. The photo and the drawing share
+   .hero-frame: a box the photo's own shape (2400 × 1340) that covers the
+   hero like object-fit: cover, at 68% across (the mirrored pergola stands on
+   the right) and centred down, so each line sits on its post at any size.
+   Reduce Motion: the same, with no zoom on the photo. */
+.hero-stage {
+  container-type: size;
 }
 
-/* ───────────── The hero's louvered roof (Home/Hero) ─────────────
-   A row of aluminum blades covers the photo when the page opens, then
-   turns open top to bottom like a motorized roof, without waiting for
-   JavaScript (a CSS animation). The roof button closes and opens it again
-   (data-roof on the stack, transitions). Reduce Motion: the blades fade
-   instead of turning, still one after another. */
-.roof {
-  perspective: 1600px;
+.hero-frame {
+  width: max(100cqw, 100cqh * 1.791);
+  height: max(100cqh, 100cqw * 0.5583);
+  left: calc((100cqw - max(100cqw, 100cqh * 1.791)) * 0.68);
+  top: calc((100cqh - max(100cqh, 100cqw * 0.5583)) * 0.5);
 }
 
-.blade {
-  transform-origin: 50% 50%;
-  transform: rotateX(90deg);
-  opacity: 0;
-  backface-visibility: hidden;
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.07) 0, rgb(255 255 255 / 0) 2px),
-    linear-gradient(180deg, #3b3c38 0%, #2c2d2a 46%, #1d1e1b 100%);
-  box-shadow: 0 1px 0 rgb(0 0 0 / 0.55);
-  animation: blade-open 1.5s var(--ease-roof) calc(350ms + var(--i) * 60ms) both;
-  will-change: transform, opacity;
-}
-
-@keyframes blade-open {
-  0% {
-    transform: rotateX(0deg);
-    opacity: 1;
+/* From 1080px on a window at least 3:2, the pergola stands in the right
+   half, clear of the words (the user drew where, 11-28): the photo is a
+   little wider than the hero (106%, or tall enough to fill it), placed so
+   the pergola (30.5% to 74.1% of the photo across, 29% to 77% down) starts
+   at the middle and ends inside the right edge, centred at 48% down within
+   the photo's reach. (A squarer window would need the photo so big that the
+   pergola reached into the words: it keeps the stacked layout.) The strip it leaves on
+   the left is the night ground, and the photo's own left edge fades into it
+   (.hero-photo::after, so the fade comes with the photo). */
+@media (min-width: 1080px) and (min-aspect-ratio: 3/2) {
+  .hero-frame {
+    --fw: max(106cqw, 100cqh * 1.791);
+    width: var(--fw);
+    height: calc(var(--fw) * 0.5583);
+    left: min(50cqw - var(--fw) * 0.3054, 100cqw - var(--fw) * 0.741);
+    top: clamp(100cqh - var(--fw) * 0.5583, 48cqh - var(--fw) * 0.296, 0px);
   }
-  78% {
+
+  /* only a short fade over the photo's own edge, so as much of it shows
+     as there is (the user, round 3) */
+  .hero-photo::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 9%;
+    pointer-events: none;
+    background: linear-gradient(90deg, var(--color-night) 0%, rgb(27 28 25 / 0.6) 45%, rgb(27 28 25 / 0) 100%);
+  }
+}
+
+/* Where the words lie over the picture (a phone, a tablet, a squarer
+   window), they wait for the drawing and the photo, then rise (the user,
+   round 3). Beside it, on a wide window, they rise at once. */
+@media not all and (min-width: 1080px) and (min-aspect-ratio: 3/2) {
+  .hero-copy .rise {
+    animation-delay: calc(var(--d, 0ms) + 2800ms);
+  }
+}
+
+.hero-board {
+  background-image:
+    linear-gradient(rgb(169 207 78 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(169 207 78 / 0.07) 1px, transparent 1px);
+  background-size: 56px 56px;
+  background-position: center;
+  animation: board 3.7s ease both;
+}
+
+@keyframes board {
+  0% {
+    opacity: 0;
+  }
+  8%,
+  62% {
     opacity: 1;
   }
   100% {
-    transform: rotateX(90deg);
     opacity: 0;
   }
 }
 
-.roof[data-roof="open"] .blade {
-  animation: none;
-  transition:
-    transform 1.25s var(--ease-roof) calc(var(--i) * 55ms),
-    opacity 0.35s linear calc(0.85s + var(--i) * 55ms);
+/* A dash as long as the path, then a gap: pushed just past the start, none
+   of it shows (not even a round cap's dot); at 0 all of it does. */
+.draw {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.02;
+  animation: draw 0.85s cubic-bezier(0.45, 0.05, 0.3, 1) var(--d, 0ms) forwards;
 }
 
-.roof[data-roof="closed"] .blade {
-  animation: none;
-  transform: rotateX(0deg);
-  opacity: 1;
-  transition:
-    transform 1.1s var(--ease-roof) calc(var(--i) * 55ms),
-    opacity 0.2s linear calc(var(--i) * 55ms);
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.hero-notes {
+  opacity: 0;
+  animation: fade-to-full 0.6s ease 1.45s forwards;
+}
+
+.hero-lines {
+  animation: fade-to-none 0.9s ease 2.85s forwards;
+}
+
+.hero-photo {
+  opacity: 0;
+  transform: scale(1.035);
+  animation: photo-in 1.25s var(--ease-out-soft) 2.2s forwards;
+}
+
+@keyframes photo-in {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-to-full {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-to-none {
+  to {
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .blade {
+  .hero-photo {
     transform: none;
-    animation-name: blade-fade;
-    animation-duration: 1.6s;
-  }
-  @keyframes blade-fade {
-    0% {
-      opacity: 1;
-    }
-    100% {
-      opacity: 0;
-    }
-  }
-  .roof[data-roof="open"] .blade {
-    transform: none;
-    transition: opacity 0.9s ease calc(var(--i) * 70ms);
-  }
-  .roof[data-roof="closed"] .blade {
-    transform: none;
-    transition: opacity 0.9s ease calc(var(--i) * 70ms);
+    animation-duration: 1.5s;
   }
 }
 
-/* The hero's copy rises in as the roof opens. */
+/* The hero's copy rises in while the drawing draws. */
 .rise {
   animation: rise 1.1s var(--ease-out-soft) calc(var(--d, 0ms)) both;
 }
@@ -233,73 +289,167 @@ section[id] {
   }
 }
 
-/* ───────────── The process' sun arc (Home/Process) ─────────────
-   The sun turns about the arc's centre from sunrise to sunset once the
-   section is in view; each step lights as it passes (same clock). */
-.sun-orbit {
-  transform: rotate(calc(var(--sweep) * -1));
+/* ───────────── How we work (Home/Process) ─────────────
+   The drawing's pieces fade in (and out) as the stage changes; the built
+   frame draws itself in (pathLength=1, --off 1 → 0); the rail fills. */
+.pd-piece {
+  transition: opacity 0.6s ease;
 }
 
-[data-sun="go"] .sun-orbit {
-  animation: sun-sweep 4.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) 0.2s forwards;
+.pd-draw {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: calc(var(--off, 0) * 1.02);
+  transition: stroke-dashoffset 1.1s var(--ease-out-soft);
 }
 
-@keyframes sun-sweep {
-  from {
-    transform: rotate(calc(var(--sweep) * -1));
-  }
-  to {
-    transform: rotate(var(--sweep));
-  }
+.pd-late {
+  transition-delay: 0.35s;
 }
 
-.step-node {
-  transition:
-    background-color 0.5s ease var(--at),
-    border-color 0.5s ease var(--at),
-    color 0.5s ease var(--at),
-    box-shadow 0.6s ease var(--at);
+.pd-rail {
+  transition: transform 0.8s var(--ease-out-soft);
 }
 
-[data-sun="go"] .step-node {
-  background-color: var(--color-lime);
-  border-color: var(--color-lime);
-  color: var(--color-charcoal);
-  box-shadow: 0 0 0 8px rgb(169 207 78 / 0.18);
+/* ───────────── Why Vista (Home/WhyVista) ─────────────
+   The reasons' panels turn to face you like louvers opening, one after
+   another (UI/Reveal times them); calmer under Reduce Motion. */
+.why-panel[data-reveal] {
+  transform-origin: 0% 50%;
+  transform: perspective(1400px) rotateY(-68deg);
 }
 
-.step-text {
-  transition:
-    opacity 0.6s ease var(--at),
-    transform 0.6s var(--ease-out-soft) var(--at);
-  opacity: 0.35;
-}
-
-[data-sun="go"] .step-text,
-.no-js .step-text {
-  opacity: 1;
+.why-panel[data-reveal="in"],
+.no-js .why-panel[data-reveal] {
+  transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-sun="go"] .sun-orbit {
-    animation-duration: 6s;
+  .why-panel[data-reveal] {
+    transform: perspective(1400px) rotateY(-14deg);
+  }
+  .why-panel[data-reveal="in"] {
+    transform: none;
   }
 }
 
-/* ───────────── Systems: the slats (Home/Systems) ───────────── */
-.slat {
-  transition: flex-grow 0.8s var(--ease-out-soft);
+/* ───────────── Patio cover styles (Home/Systems) ─────────────
+   Each card's light drawing: closed before the card is in view, then the
+   louvers turn open (their shade narrowing to stripes) and the awning rolls
+   part way out; pointing at the card shuts the louvers and rolls the awning
+   all the way. Transforms only, on the compositor. */
+.style-louver,
+.style-shade,
+.style-awning,
+.style-awning-shade {
+  transition: transform 0.9s var(--ease-out-soft) 0.35s;
 }
 
-.slat-img {
-  transition: transform 1.2s var(--ease-out-soft);
+.style-awning {
+  transform-origin: 6px 14px;
+  transform: rotate(7deg) scaleX(0.25);
 }
 
-.slat[data-open="true"] .slat-img {
-  transform: scale(1.04);
+.style-awning-shade {
+  transform-origin: 6px 53px;
+  transform: scaleX(0.25);
 }
 
-/* ───────────── Field reels: a row that scrolls sideways ───────────── */
+[data-reveal="in"] .style-louver,
+.no-js .style-louver {
+  transform: rotate(-38deg);
+}
+
+[data-reveal="in"] .style-shade,
+.no-js .style-shade {
+  transform: scaleX(0.55);
+}
+
+[data-reveal="in"] .style-awning,
+.no-js .style-awning {
+  transform: rotate(7deg) scaleX(0.72);
+}
+
+[data-reveal="in"] .style-awning-shade,
+.no-js .style-awning-shade {
+  transform: scaleX(0.72);
+}
+
+.style-card:hover .style-louver,
+.style-card:focus-visible .style-louver {
+  transform: none;
+  transition-delay: 0s;
+}
+
+.style-card:hover .style-shade,
+.style-card:focus-visible .style-shade {
+  transform: none;
+  transition-delay: 0s;
+}
+
+.style-card:hover .style-awning,
+.style-card:focus-visible .style-awning {
+  transform: rotate(7deg);
+  transition-delay: 0s;
+}
+
+.style-card:hover .style-awning-shade,
+.style-card:focus-visible .style-awning-shade {
+  transform: none;
+  transition-delay: 0s;
+}
+
+/* ───────────── The reviews, drifting (Home/Testimonials) ─────────────
+   Each run is its reviews written out twice and moved one copy's length,
+   then round again, so it never ends: columns up or down on a wide screen,
+   rows left or right on a phone (LeTara's). Half speed under Reduce Motion. */
+.review-run {
+  animation: var(--run) var(--time) linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .review-run {
+    animation-duration: calc(var(--time) * 2);
+  }
+}
+
+@keyframes review-up {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+@keyframes review-down {
+  from {
+    transform: translate3d(0, -50%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes review-left {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes review-right {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* ───────────── A row that scrolls sideways without a bar (Projects filters) ───────────── */
 .no-scrollbar {
   scrollbar-width: none;
 }
@@ -395,65 +545,166 @@ details.faq summary::-webkit-details-marker {
   }
 }
 
-/* Range sliders (Home/SunControl) */
-.range {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  height: 28px;
-  background: transparent;
-  cursor: pointer;
+
+/* ───────────── The phone menu (Navbar) ─────────────
+   The rows turn into place one after another as it opens, like louvers
+   opening (Reduce Motion: they only fade). */
+.menu-slat {
+  opacity: 0;
+  transform: perspective(900px) rotateX(-72deg);
+  transform-origin: 50% 0%;
+  transition:
+    transform 0.65s var(--ease-out-soft),
+    opacity 0.35s ease;
 }
 
-.range::-webkit-slider-runnable-track {
-  height: 4px;
-  border-radius: 999px;
-  background: linear-gradient(
-    90deg,
-    var(--color-lime) 0 var(--fill, 50%),
-    var(--color-sand) var(--fill, 50%) 100%
-  );
+.menu[data-open="true"] .menu-slat {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(90ms + var(--i, 0) * 60ms);
 }
 
-.range::-moz-range-track {
-  height: 4px;
-  border-radius: 999px;
-  background: var(--color-sand);
+@media (prefers-reduced-motion: reduce) {
+  .menu-slat {
+    transform: none;
+  }
 }
 
-.range::-moz-range-progress {
-  height: 4px;
-  border-radius: 999px;
-  background: var(--color-lime);
+/* ───────────── Service areas (Home/ServiceAreas) ─────────────
+   Rings spreading out from Chatsworth over the places on the map, one after
+   the other (slower under Reduce Motion). */
+.area-ring {
+  opacity: 0;
+  transform: scale(0.05);
+  animation: area-ring 8s cubic-bezier(0.25, 0.6, 0.35, 1) infinite;
 }
 
-.range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 22px;
-  height: 22px;
-  margin-top: -9px;
-  border-radius: 999px;
-  background: var(--color-charcoal);
-  border: 3px solid #fff;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+@keyframes area-ring {
+  0% {
+    opacity: 0;
+    transform: scale(0.05);
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
 }
 
-.range::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
-  border-radius: 999px;
-  background: var(--color-charcoal);
-  border: 3px solid #fff;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+@media (prefers-reduced-motion: reduce) {
+  .area-ring {
+    animation-duration: 20s;
+  }
 }
 
-.range:focus-visible {
-  outline: none;
+/* ───────────── A band of light across a button ─────────────
+   Every few seconds, slowly enough to follow (the user, round 4: it was
+   too fast to see); slower still under Reduce Motion. .shine always (the
+   phone's floating bar, MobileBar), .shine-wide from 700px (the
+   consultation buttons in the sections: UI/parts PillButton). The sweep
+   takes the first 40% of each turn: 2.8 s on the bar, 3.2 s on the wide
+   buttons, at an even pace across the middle. */
+.shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.75) 47%, rgb(255 255 255 / 0.2) 55%, transparent 68%);
+  transform: translateX(-100%);
+  animation: shine 7s cubic-bezier(0.4, 0, 0.6, 1) 1.2s infinite;
 }
 
-.range:focus-visible::-webkit-slider-thumb {
-  box-shadow:
-    0 0 0 4px rgb(169 207 78 / 0.55),
-    0 2px 8px rgb(0 0 0 / 0.25);
+@keyframes shine {
+  0% {
+    transform: translateX(-100%);
+  }
+  40%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (min-width: 700px) {
+  .shine-wide::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.7) 47%, rgb(255 255 255 / 0.18) 55%, transparent 68%);
+    transform: translateX(-100%);
+    animation: shine 8s cubic-bezier(0.4, 0, 0.6, 1) 1.4s infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shine::after,
+  .shine-wide::after {
+    animation-duration: 12s;
+  }
+}
+
+/* ───────────── The consultation dialog (Consult/ConsultDialog) ───────────── */
+.dialog-backdrop {
+  animation: fade-in 0.3s ease both;
+}
+
+.dialog-panel {
+  animation: dialog-in 0.45s var(--ease-out-soft) both;
+}
+
+[data-state="closing"] .dialog-backdrop {
+  animation: fade-to-none 0.26s ease both;
+}
+
+[data-state="closing"] .dialog-panel {
+  animation: dialog-out 0.26s ease both;
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dialog-out {
+  to {
+    opacity: 0;
+    transform: translateY(12px) scale(0.99);
+  }
+}
+
+/* each question slides in from the side it comes from (--dx) */
+.step-in {
+  animation: step-in 0.38s var(--ease-out-soft) both;
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--dx, 18px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes step-in {
+    from {
+      opacity: 0;
+      transform: translateX(calc(var(--dx, 18px) * 0.3));
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }

@@ -3,6 +3,9 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import StableViewport from "@/components/UI/StableViewport";
+import MobileBar from "@/components/MobileBar";
+import ConsultDialog from "@/components/Consult/ConsultDialog";
+import { ConsultProvider } from "@/context/ConsultContext";
 import { BUSINESS } from "@/data/business";
 import { BASE_URL, LAUNCHED, JsonLd, buildBusinessSchema } from "@/lib/seo";
 
@@ -39,9 +42,13 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         <StableViewport />
-        <Navbar />
-        <main>{children}</main>
-        <Footer />
+        <ConsultProvider>
+          <Navbar />
+          <main>{children}</main>
+          <Footer />
+          <MobileBar />
+          <ConsultDialog />
+        </ConsultProvider>
         <JsonLd data={buildBusinessSchema()} />
       </body>
     </html>

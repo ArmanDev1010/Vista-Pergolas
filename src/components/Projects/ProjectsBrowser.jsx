@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { HiArrowUpRight, HiOutlineMapPin } from "react-icons/hi2";
 import { WRAP } from "@/components/UI/parts";
 import { PROJECTS, SETTINGS } from "@/data/projects";
@@ -25,12 +25,36 @@ export default function ProjectsBrowser() {
   const [system, setSystem] = useState(null);
   const [setting, setSetting] = useState(null);
   const [open, setOpen] = useState(null); // a project's slug
+  const [stuck, setStuck] = useState(false); // the filter bar, held under the navbar
+  const edge = useRef(null);
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     if (SYSTEMS.some((s) => s.slug === q.get("system"))) setSystem(q.get("system"));
     if (SETTINGS.some((s) => s.slug === q.get("setting"))) setSetting(q.get("setting"));
     if (PROJECTS.some((p) => p.slug === q.get("project"))) setOpen(q.get("project"));
+  }, []);
+
+  // Once the filter bar is held under the floating navbar, its glass reaches
+  // up behind the navbar to the top of the window, so the photos don't show
+  // through the gap above it. (`edge` marks where the bar starts; the bar's
+  // own `top` says where it stops.)
+  useEffect(() => {
+    let watch;
+    const start = () => {
+      watch?.disconnect();
+      const top = parseFloat(getComputedStyle(edge.current.nextElementSibling).top) || 0;
+      watch = new IntersectionObserver(([entry]) => setStuck(!entry.isIntersecting && entry.boundingClientRect.top < top + 1), {
+        rootMargin: `-${top + 1}px 0px 0px 0px`,
+      });
+      watch.observe(edge.current);
+    };
+    start();
+    window.addEventListener("resize", start);
+    return () => {
+      window.removeEventListener("resize", start);
+      watch.disconnect();
+    };
   }, []);
 
   const shown = useMemo(
@@ -63,11 +87,17 @@ export default function ProjectsBrowser() {
         All projects
       </h2>
 
-      <div className="sticky top-16 z-30 border-b border-sand/80 bg-stone/90 backdrop-blur-xl 700:top-[76px]">
+      <div ref={edge} aria-hidden="true" />
+      {/* held 8px under the navbar's capsule (Navbar: its foot at 68, 74, 80px) */}
+      <div className="sticky top-[76px] z-30 border-b border-sand/80 bg-stone/90 backdrop-blur-xl 700:top-[82px] 1080:top-[88px]">
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-x-0 bottom-full h-[100px] bg-stone/90 backdrop-blur-xl transition-opacity duration-300 ${stuck ? "opacity-100" : "opacity-0"}`}
+        />
         <div className={`${WRAP} flex flex-col gap-3 py-4 1080:flex-row 1080:items-center 1080:justify-between`}>
-          <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 550:mx-0 550:flex-wrap 550:px-0" role="group" aria-label="Filter by system">
+          <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 550:mx-0 550:flex-wrap 550:px-0" role="group" aria-label="Filter by style">
             <Chip on={!system} onClick={() => pick(null, setting)} n={count((p) => !setting || p.settings.includes(setting))}>
-              All systems
+              All styles
             </Chip>
             {SYSTEMS.map((s) => (
               <Chip

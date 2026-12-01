@@ -49,7 +49,7 @@ export default function ProjectsHero() {
         </h1>
         <dl className="rise pointer-events-none mt-10 flex flex-wrap gap-x-12 gap-y-5 border-t border-white/15 pt-6" style={{ "--d": "260ms" }}>
           <Stat n={PROJECTS.length} label="Projects" />
-          <Stat n={SYSTEMS.filter((s) => used.has(s.slug)).length} label="Systems" />
+          <Stat n={SYSTEMS.filter((s) => used.has(s.slug)).length} label="Styles" />
           <div>
             <dt className="text-[12px] uppercase tracking-[0.2em] text-white/55">For</dt>
             <dd className="mt-1 text-[22px] font-light 700:text-[26px]">Homes &amp; businesses</dd>

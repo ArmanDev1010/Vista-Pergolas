@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { HiArrowLeft, HiArrowRight, HiCheck, HiOutlineMapPin, HiXMark } from "react-icons/hi2";
 import { FaInstagram } from "react-icons/fa6";
-import { PillLink } from "@/components/UI/parts";
+import { PillButton } from "@/components/UI/parts";
+import { useConsult } from "@/context/ConsultContext";
 import { SETTINGS } from "@/data/projects";
 import { systemBySlug, structureBySlug } from "@/data/systems";
 
@@ -20,6 +21,7 @@ export default function ProjectViewer({ slug, order, onGo, onClose }) {
   const closeRef = useRef(null);
   const returnTo = useRef(null);
   const [mounted, setMounted] = useState(false);
+  const { openConsult } = useConsult();
 
   const go = (d) => onGo(order[(index + d + order.length) % order.length].slug);
 
@@ -169,7 +171,7 @@ export default function ProjectViewer({ slug, order, onGo, onClose }) {
 
           <dl className="mt-7 grid grid-cols-2 gap-4 border-t border-charcoal/10 pt-6 text-[14.5px]">
             <div>
-              <dt className="text-[11.5px] uppercase tracking-[0.2em] text-muted">System</dt>
+              <dt className="text-[11.5px] uppercase tracking-[0.2em] text-muted">Style</dt>
               <dd className="mt-1">{system?.long || "Pergola"}</dd>
             </div>
             {structure && (
@@ -199,9 +201,17 @@ export default function ProjectViewer({ slug, order, onGo, onClose }) {
           )}
 
           <div className="mt-8 1080:mt-auto 1080:pt-8">
-            <PillLink href={`/?interest=${p.system || "not-sure"}#consultation`} className="w-full justify-between">
+            {/* closes the viewer and opens the consultation with this build picked */}
+            <PillButton
+              aria-haspopup="dialog"
+              onClick={() => {
+                onClose();
+                openConsult({ system: p.system || "not-sure", structure: p.structure || undefined });
+              }}
+              className="w-full justify-between"
+            >
               Plan one like this
-            </PillLink>
+            </PillButton>
             <div className="mt-4 flex justify-between gap-3">
               <button type="button" onClick={() => go(-1)} className="flex items-center gap-2 py-2 text-[14.5px] text-muted hover:text-charcoal">
                 <HiArrowLeft className="h-4 w-4" aria-hidden="true" />

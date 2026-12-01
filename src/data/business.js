@@ -20,12 +20,20 @@ export const BUSINESS = {
     postalCode: "91311",
   },
   mapsUrl: "https://www.google.com/maps/search/?api=1&query=Vista+Pergolas&query_place_id=ChIJ_9ahSaKcwoARY9Lx1zldlag",
-  areaServed: "Los Angeles & surrounding areas",
+  // Its Google Business Profile, read 2026-11-28 through Google Maps' own
+  // search: 5.0 from 24 reviews. The listing's address is "By Appointment,
+  // 9814 Variel Ave, Chatsworth" (not the site's Lassen St one) and its phone
+  // the printed (747) 389-7937. Update the count as reviews come in. No
+  // review schema: they're Google's (LeTara's rule).
+  reviews: {
+    rating: 5,
+    count: 24,
+    url: "https://search.google.com/local/reviews?placeid=ChIJd2l44p6dwoARI-7qCU2WXtk",
+  },
   license: null,
   social: {
     instagram: "https://www.instagram.com/vistapergolas/",
     facebook: "https://www.facebook.com/vistapergolas/",
-    tiktok: "https://www.tiktok.com/@vistapergolas",
   },
   instagramHandle: "@vistapergolas",
 };

@@ -1,10 +1,17 @@
+import { SERVICE_AREAS } from "@/data/areas";
 import { BUSINESS, phoneHref } from "@/data/business";
 
 // vistapergolas.com is Vista's live site. This redesign is unlisted until
 // it is approved: while LAUNCHED is false every page is noindex and
 // robots.txt turns crawlers away.
-export const BASE_URL = "https://vistapergolas.com";
 export const LAUNCHED = false;
+
+// Until then the redesign is shown on its Vercel address, so a shared
+// link's preview (its photo) comes from there, not from the old site.
+// Vercel sets VERCEL_PROJECT_PRODUCTION_URL (server only; every use of
+// BASE_URL is on the server).
+const PREVIEW_HOST = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+export const BASE_URL = !LAUNCHED && PREVIEW_HOST ? `https://${PREVIEW_HOST}` : "https://vistapergolas.com";
 
 // Next.js metadata doesn't deep-merge openGraph between the layout and a
 // page, so every page builds its own here.
@@ -50,7 +57,8 @@ export function buildBusinessSchema() {
       postalCode: address.postalCode,
       addressCountry: "US",
     },
-    areaServed: { "@type": "City", name: "Los Angeles, CA" },
+    // the service areas section's list (data/areas.js)
+    areaServed: SERVICE_AREAS.map((a) => ({ "@type": a.region ? "Place" : "City", name: `${a.name}, CA` })),
     sameAs: Object.values(BUSINESS.social),
   };
 }
