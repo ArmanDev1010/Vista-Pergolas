@@ -6,6 +6,16 @@ import { SYSTEMS } from "@/data/systems";
 // The projects page's opening: the work, cut into tall slats of photo that
 // turn in one after another like vertical louvers (CSS, globals.css).
 // All load at once: lazy loading never starts on a slat turned edge-on.
+//
+// Each slat shows a tall strip of its photo at full height, so the whole
+// photo would be drawn ~1,300px wide for a ~250px slat, and a `sizes` of the
+// slat's width fetched a copy five times too small (blurry; 12-01, the
+// user). So each slat has its own crop, public/images/slats/<slug>.jpg: the
+// project's first photo, full height, 0.6 as wide (wider than any slat),
+// cut at x = (width - crop width) * pos so `pos` frames it exactly as it
+// framed the whole photo (ffmpeg crop, -q:v 2). Change a slat or its `pos`
+// and cut its crop again. Drawn at 0.6 x the hero's height, which is
+// 80vh, at least 600px, at most 900 from 1440px wide.
 const SLATS = [
   { slug: "hillside-retreat", pos: "30% 50%" },
   { slug: "courtyard-kitchen", pos: "70% 50%" },
@@ -22,18 +32,24 @@ export default function ProjectsHero() {
   return (
     <section id="hero" className="relative isolate h-[calc(80*var(--svh))] min-h-[600px] overflow-hidden bg-night text-white 1440:max-h-[900px]">
       <div aria-hidden="true" className="absolute inset-0 flex gap-[5px]">
-        {SLATS.map((s, i) => {
-          const p = PROJECTS.find((x) => x.slug === s.slug);
-          return (
-            <div
-              key={s.slug}
-              className={`vslat relative h-full flex-1 overflow-hidden ${i >= 5 ? "max-700:hidden" : ""} ${i >= 4 ? "max-550:hidden" : ""}`}
-              style={{ "--i": i }}
-            >
-              <Image src={p.images[0].src} alt="" fill priority={i < 4} loading={i < 4 ? undefined : "eager"} sizes="(min-width: 700px) 13vw, 25vw" className="object-cover" style={{ objectPosition: s.pos }} />
-            </div>
-          );
-        })}
+        {SLATS.map((s, i) => (
+          <div
+            key={s.slug}
+            className={`vslat relative h-full flex-1 overflow-hidden ${i >= 5 ? "max-700:hidden" : ""} ${i >= 4 ? "max-550:hidden" : ""}`}
+            style={{ "--i": i }}
+          >
+            <Image
+              src={`/images/slats/${s.slug}.jpg`}
+              alt=""
+              fill
+              priority={i < 4}
+              loading={i < 4 ? undefined : "eager"}
+              sizes="(min-width: 1440px) 540px, (max-height: 750px) 360px, 48vh"
+              className="object-cover"
+              style={{ objectPosition: s.pos }}
+            />
+          </div>
+        ))}
       </div>
       <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-night via-night/55 to-night/30" />
 

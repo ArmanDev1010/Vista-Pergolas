@@ -35,10 +35,12 @@ export default function ProjectsBrowser() {
     if (PROJECTS.some((p) => p.slug === q.get("project"))) setOpen(q.get("project"));
   }, []);
 
-  // Once the filter bar is held under the floating navbar, its glass reaches
-  // up behind the navbar to the top of the window, so the photos don't show
-  // through the gap above it. (`edge` marks where the bar starts; the bar's
-  // own `top` says where it stops.)
+  // Once the filter bar is held under the floating navbar, its ground
+  // reaches up behind the navbar to the top of the window, so the photos
+  // don't show around the capsule. Both are solid: as glass, the cards
+  // showed through as they scrolled (12-01, the user), and a blur nested in
+  // the bar's own never blurred anything. (`edge` marks where the bar
+  // starts; the bar's own `top` says where it stops.)
   useEffect(() => {
     let watch;
     const start = () => {
@@ -89,10 +91,10 @@ export default function ProjectsBrowser() {
 
       <div ref={edge} aria-hidden="true" />
       {/* held 8px under the navbar's capsule (Navbar: its foot at 68, 74, 80px) */}
-      <div className="sticky top-[76px] z-30 border-b border-sand/80 bg-stone/90 backdrop-blur-xl 700:top-[82px] 1080:top-[88px]">
+      <div className="sticky top-[76px] z-30 border-b border-sand/80 bg-stone 700:top-[82px] 1080:top-[88px]">
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-x-0 bottom-full h-[100px] bg-stone/90 backdrop-blur-xl transition-opacity duration-300 ${stuck ? "opacity-100" : "opacity-0"}`}
+          className={`pointer-events-none absolute inset-x-0 bottom-full h-[100px] bg-stone transition-opacity duration-300 ${stuck ? "opacity-100" : "opacity-0"}`}
         />
         <div className={`${WRAP} flex flex-col gap-3 py-4 1080:flex-row 1080:items-center 1080:justify-between`}>
           <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 550:mx-0 550:flex-wrap 550:px-0" role="group" aria-label="Filter by style">
