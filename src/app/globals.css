@@ -72,6 +72,17 @@ body {
   color: var(--color-charcoal);
 }
 
+/* Tailwind 4 leaves buttons with the arrow cursor. Every enabled button
+   here is something to press, so it shows the hand (12-01, the user: the
+   project cards had the arrow). In the base layer, so a class on the
+   button (cursor-grab, disabled:cursor-default) still wins. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
 /* ───────────── The hero's drawing (Home/Hero) ─────────────
    The hillside pergola drawn in line on a dark drafting board (posts, frame,
    then louvers, each path with pathLength=1), then the photo comes up
